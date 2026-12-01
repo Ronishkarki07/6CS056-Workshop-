@@ -5,15 +5,7 @@
 @section('content')
     <h1>Create Student</h1>
 
-    @if ($errors->any())
-        <div class="error-list">
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    @include('partials.errors')
 
     <form method="POST" action="{{ route('students.store') }}">
         @csrf

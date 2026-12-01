@@ -5,15 +5,7 @@
 @section('content')
     <h1>Create Course</h1>
 
-    @if ($errors->any())
-        <div class="error-list">
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    @include('partials.errors')
 
     <form method="POST" action="{{ route('courses.store') }}">
         @csrf
@@ -43,14 +35,15 @@
             <select id="difficulty" name="difficulty" required>
                 <option value="">Select difficulty</option>
                 @foreach (['Easy', 'Medium', 'Hard'] as $difficulty)
-                    <option value="{{ $difficulty }}" @selected(old('difficulty') === $difficulty)>{{ $difficulty }}</option>
+                    <option value="{{ $difficulty }}" @selected(old('difficulty', $course->difficulty ?? '') === $difficulty)>{{ $difficulty }}</option>
                 @endforeach
             </select>
         </div>
 
         <div>
             <label>
-                <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true))>
+                <input type="hidden" name="is_active" value="0">
+                <input type="checkbox" id="is_active" name="is_active" value="1" @checked(old('is_active', $course->is_active ?? true))>
                 Active
             </label>
         </div>

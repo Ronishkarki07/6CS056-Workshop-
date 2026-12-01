@@ -5,15 +5,7 @@
 @section('content')
     <h1>Edit Student</h1>
 
-    @if ($errors->any())
-        <div class="error-list">
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    @include('partials.errors')
 
     <form method="POST" action="{{ route('students.update', $student) }}">
         @csrf
@@ -41,7 +33,7 @@
 
         <div>
             <label for="date_of_birth">Date of Birth</label>
-            <input id="date_of_birth" type="date" name="date_of_birth" value="{{ old('date_of_birth', $student->date_of_birth) }}">
+            <input id="date_of_birth" type="date" name="date_of_birth" value="{{ old('date_of_birth', $student->date_of_birth?->format('Y-m-d')) }}">
         </div>
 
         <button type="submit">Update Student</button>

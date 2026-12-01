@@ -29,7 +29,7 @@
                     <tr>
                         <td><a href="{{ route('courses.show', $course) }}">{{ $course->name }}</a></td>
                         <td>{{ $course->duration }}</td>
-                        <td>{{ $course->fee }}</td>
+                        <td>{{ number_format($course->fee, 2) }}</td>
                         <td>{{ $course->difficulty }}</td>
                         <td>{{ $course->is_active ? 'Yes' : 'No' }}</td>
                         <td class="actions">

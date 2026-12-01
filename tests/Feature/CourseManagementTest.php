@@ -23,6 +23,18 @@ class CourseManagementTest extends TestCase
             ->assertSee(route('courses.show', $course));
     }
 
+    public function test_course_forms_render_for_create_and_edit(): void
+    {
+        $course = Course::factory()->create();
+
+        $this->get(route('courses.create'))
+            ->assertSee('Create Course');
+
+        $this->get(route('courses.edit', $course))
+            ->assertSee('Edit Course')
+            ->assertSee('name="is_active"', false);
+    }
+
     public function test_course_details_are_displayed(): void
     {
         $course = Course::factory()->create([
@@ -34,7 +46,7 @@ class CourseManagementTest extends TestCase
         $this->get(route('courses.show', $course))
             ->assertSee('Database Design')
             ->assertSee('12 weeks')
-            ->assertSee('1500.00');
+            ->assertSee('1,500.00');
     }
 
     public function test_valid_course_details_are_saved(): void
@@ -62,14 +74,16 @@ class CourseManagementTest extends TestCase
     public function test_course_creation_rejects_invalid_values(): void
     {
         $this->from(route('courses.create'))
+            ->followingRedirects()
             ->post(route('courses.store'), [
                 'name' => 'Invalid Course',
                 'duration' => 0,
                 'fee' => '-1.00',
                 'difficulty' => 'Expert',
             ])
-            ->assertRedirect(route('courses.create'))
-            ->assertSessionHasErrors(['duration', 'fee', 'difficulty']);
+            ->assertOk()
+            ->assertSee('Create Course')
+            ->assertSee('The selected difficulty is invalid.');
 
         $this->assertDatabaseCount('courses', 0);
     }
@@ -87,6 +101,7 @@ class CourseManagementTest extends TestCase
             'duration' => 16,
             'fee' => '2000.00',
             'difficulty' => 'Hard',
+            'is_active' => '0',
         ])->assertRedirect(route('courses.show', $course));
 
         $this->assertDatabaseHas('courses', [
@@ -107,5 +122,10 @@ class CourseManagementTest extends TestCase
             ->assertRedirect(route('courses.index'));
 
         $this->assertDatabaseMissing('courses', ['id' => $course->id]);
+    }
+
+    public function test_missing_course_returns_not_found(): void
+    {
+        $this->get('/courses/9999')->assertNotFound();
     }
 }

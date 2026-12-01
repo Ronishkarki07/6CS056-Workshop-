@@ -2,39 +2,29 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCourseRequest;
+use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CourseController extends Controller
 {
     public function index(): View
     {
-        return view('courses.index', [
+        return view('course.list', [
             'courses' => Course::latest()->get(),
         ]);
     }
 
     public function create(): View
     {
-        return view('courses.create');
+        return view('course.create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreCourseRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'duration' => ['required', 'integer', 'min:1'],
-            'fee' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
-            'difficulty' => ['required', Rule::in(['Easy', 'Medium', 'Hard'])],
-            'is_active' => ['sometimes', 'boolean'],
-        ]);
-        $validated['is_active'] = $request->boolean('is_active');
-
-        Course::create($validated);
+        Course::create($request->validated());
 
         return redirect()->route('courses.index')
             ->with('success', 'Course created successfully.');
@@ -42,27 +32,17 @@ class CourseController extends Controller
 
     public function show(Course $course): View
     {
-        return view('courses.show', compact('course'));
+        return view('course.detail', compact('course'));
     }
 
     public function edit(Course $course): View
     {
-        return view('courses.edit', compact('course'));
+        return view('course.edit', compact('course'));
     }
 
-    public function update(Request $request, Course $course): RedirectResponse
+    public function update(UpdateCourseRequest $request, Course $course): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'duration' => ['required', 'integer', 'min:1'],
-            'fee' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
-            'difficulty' => ['required', Rule::in(['Easy', 'Medium', 'Hard'])],
-            'is_active' => ['sometimes', 'boolean'],
-        ]);
-        $validated['is_active'] = $request->boolean('is_active');
-
-        $course->update($validated);
+        $course->update($request->validated());
 
         return redirect()->route('courses.show', $course)
             ->with('success', 'Course updated successfully.');

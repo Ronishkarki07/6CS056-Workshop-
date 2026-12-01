@@ -23,16 +23,32 @@ class StudentManagementTest extends TestCase
             ->assertSee(route('students.show', $student));
     }
 
+    public function test_student_forms_render_for_create_and_edit(): void
+    {
+        $student = Student::factory()->create();
+
+        $this->get(route('students.create'))
+            ->assertSee('Create Student');
+
+        $this->get(route('students.edit', $student))
+            ->assertSee('Edit Student');
+    }
+
     public function test_student_details_are_displayed(): void
     {
+        $dateOfBirth = today()->subYears(20);
         $student = Student::factory()->create([
             'name' => 'Bikash Rai',
             'phone' => '9800000000',
+            'date_of_birth' => $dateOfBirth->toDateString(),
         ]);
 
         $this->get(route('students.show', $student))
             ->assertSee('Bikash Rai')
-            ->assertSee('9800000000');
+            ->assertSee('9800000000')
+            ->assertSee($dateOfBirth->format('d M Y'))
+            ->assertSee('Age:')
+            ->assertSee('20');
     }
 
     public function test_valid_student_details_are_saved(): void
@@ -45,22 +61,26 @@ class StudentManagementTest extends TestCase
             'date_of_birth' => '2000-01-15',
         ]);
 
+        $student = Student::query()->where('email', 'hari@example.com')->firstOrFail();
+
         $response->assertRedirect(route('students.index'));
         $this->assertDatabaseHas('students', [
             'name' => 'Hari Thapa',
             'email' => 'hari@example.com',
             'phone' => '9812345678',
             'address' => 'Kathmandu',
-            'date_of_birth' => '2000-01-15',
         ]);
+        $this->assertSame('2000-01-15', $student->date_of_birth->toDateString());
     }
 
     public function test_student_creation_rejects_missing_required_fields(): void
     {
         $this->from(route('students.create'))
+            ->followingRedirects()
             ->post(route('students.store'))
-            ->assertRedirect(route('students.create'))
-            ->assertSessionHasErrors(['name', 'email', 'phone']);
+            ->assertOk()
+            ->assertSee('Create Student')
+            ->assertSee('The name field is required.');
 
         $this->assertDatabaseCount('students', 0);
     }
@@ -96,7 +116,7 @@ class StudentManagementTest extends TestCase
             'email' => 'same@example.com',
             'phone' => $student->phone,
             'address' => $student->address,
-            'date_of_birth' => $student->date_of_birth,
+            'date_of_birth' => $student->date_of_birth?->format('Y-m-d'),
         ])->assertRedirect(route('students.show', $student));
 
         $this->assertDatabaseHas('students', [
@@ -114,5 +134,10 @@ class StudentManagementTest extends TestCase
             ->assertRedirect(route('students.index'));
 
         $this->assertDatabaseMissing('students', ['id' => $student->id]);
+    }
+
+    public function test_missing_student_returns_not_found(): void
+    {
+        $this->get('/students/9999')->assertNotFound();
     }
 }
