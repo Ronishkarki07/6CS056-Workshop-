@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Course;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -10,9 +11,19 @@ class CourseManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    private User $user;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->user = User::factory()->create();
+        $this->actingAs($this->user);
+    }
+
     public function test_courses_index_displays_saved_courses(): void
     {
-        $course = Course::factory()->create([
+        $course = Course::factory()->for($this->user)->create([
             'name' => 'Web Development',
             'difficulty' => 'Medium',
         ]);
@@ -25,7 +36,7 @@ class CourseManagementTest extends TestCase
 
     public function test_course_forms_render_for_create_and_edit(): void
     {
-        $course = Course::factory()->create();
+        $course = Course::factory()->for($this->user)->create();
 
         $this->get(route('courses.create'))
             ->assertSee('Create Course');
@@ -37,7 +48,7 @@ class CourseManagementTest extends TestCase
 
     public function test_course_details_are_displayed(): void
     {
-        $course = Course::factory()->create([
+        $course = Course::factory()->for($this->user)->create([
             'name' => 'Database Design',
             'duration' => 12,
             'fee' => '1500.00',
@@ -58,6 +69,7 @@ class CourseManagementTest extends TestCase
             'fee' => '1250.50',
             'difficulty' => 'Easy',
             'is_active' => '1',
+            'user_id' => User::factory()->create()->id,
         ]);
 
         $response->assertRedirect(route('courses.index'));
@@ -68,6 +80,7 @@ class CourseManagementTest extends TestCase
             'fee' => '1250.50',
             'difficulty' => 'Easy',
             'is_active' => true,
+            'user_id' => $this->user->id,
         ]);
     }
 
@@ -90,7 +103,7 @@ class CourseManagementTest extends TestCase
 
     public function test_course_update_saves_changes_and_unchecks_active(): void
     {
-        $course = Course::factory()->create([
+        $course = Course::factory()->for($this->user)->create([
             'name' => 'Old Course Name',
             'is_active' => true,
         ]);
@@ -116,7 +129,7 @@ class CourseManagementTest extends TestCase
 
     public function test_course_can_be_deleted(): void
     {
-        $course = Course::factory()->create();
+        $course = Course::factory()->for($this->user)->create();
 
         $this->delete(route('courses.destroy', $course))
             ->assertRedirect(route('courses.index'));

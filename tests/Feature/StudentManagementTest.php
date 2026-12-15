@@ -3,12 +3,25 @@
 namespace Tests\Feature;
 
 use App\Models\Student;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class StudentManagementTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $admin = User::factory()->create([
+            'email' => 'np02cs4a240026@bicnepal.edu.np',
+        ]);
+        $admin->forceFill(['role' => 'admin'])->save();
+
+        $this->actingAs($admin);
+    }
 
     public function test_students_index_displays_saved_students(): void
     {
