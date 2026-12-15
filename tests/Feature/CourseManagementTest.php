@@ -141,4 +141,80 @@ class CourseManagementTest extends TestCase
     {
         $this->get('/courses/9999')->assertNotFound();
     }
+
+    public function test_course_search_returns_matching_courses_empty_results_and_all_when_cleared(): void
+    {
+        $laravel = Course::factory()->for($this->user)->create([
+            'name' => 'Laravel Basics',
+            'fee' => '1500.00',
+        ]);
+        $react = Course::factory()->for($this->user)->create([
+            'name' => 'React Fundamentals',
+            'fee' => '1200.00',
+        ]);
+
+        $this->getJson(route('courses.search', ['search' => 'Laravel']))
+            ->assertOk()
+            ->assertJsonCount(1, 'courses')
+            ->assertJsonPath('courses.0.id', $laravel->id)
+            ->assertJsonPath('courses.0.fee', '1,500.00');
+
+        $this->getJson(route('courses.search', ['search' => 'NonExistentCourse']))
+            ->assertOk()
+            ->assertJsonCount(0, 'courses');
+
+        $this->getJson(route('courses.search', ['search' => '']))
+            ->assertOk()
+            ->assertJsonCount(2, 'courses')
+            ->assertJsonFragment(['id' => $laravel->id])
+            ->assertJsonFragment(['id' => $react->id]);
+    }
+
+    public function test_normal_users_cannot_search_another_users_courses_and_admin_can_search_all(): void
+    {
+        $otherUser = User::factory()->create();
+        $myCourse = Course::factory()->for($this->user)->create(['name' => 'My Course']);
+        $otherCourse = Course::factory()->for($otherUser)->create(['name' => 'Private Other Course']);
+
+        $this->getJson(route('courses.search', ['search' => 'Course']))
+            ->assertOk()
+            ->assertJsonCount(1, 'courses')
+            ->assertJsonPath('courses.0.id', $myCourse->id);
+
+        $this->getJson(route('courses.search', ['search' => 'Private Other']))
+            ->assertOk()
+            ->assertJsonCount(0, 'courses');
+
+        $admin = User::factory()->create(['email' => 'admin-search@example.com']);
+        $admin->forceFill(['role' => 'admin'])->save();
+
+        $this->actingAs($admin)
+            ->getJson(route('courses.search', ['search' => 'Course']))
+            ->assertOk()
+            ->assertJsonCount(2, 'courses')
+            ->assertJsonFragment(['id' => $myCourse->id, 'edit_url' => route('courses.edit', $myCourse)])
+            ->assertJsonFragment(['id' => $otherCourse->id, 'edit_url' => route('courses.edit', $otherCourse)]);
+    }
+
+    public function test_ram_cannot_search_other_users_courses_or_manage_searched_courses_and_guest_is_redirected(): void
+    {
+        $otherUser = User::factory()->create();
+        Course::factory()->for($otherUser)->create(['name' => 'Other User Course']);
+
+        $ram = User::factory()->create(['email' => 'ram@gmail.com']);
+        $ramCourse = Course::factory()->for($ram)->create(['name' => 'Ram Search Course']);
+
+        $this->actingAs($ram)
+            ->getJson(route('courses.search', ['search' => 'Course']))
+            ->assertOk()
+            ->assertJsonCount(1, 'courses')
+            ->assertJsonPath('courses.0.id', $ramCourse->id)
+            ->assertJsonPath('courses.0.edit_url', null)
+            ->assertJsonPath('courses.0.delete_url', null);
+
+        $this->app['auth']->forgetGuards();
+
+        $this->get(route('courses.search', ['search' => 'Course']))
+            ->assertRedirect(route('login'));
+    }
 }

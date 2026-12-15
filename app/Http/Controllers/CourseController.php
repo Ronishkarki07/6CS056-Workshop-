@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -18,8 +19,38 @@ class CourseController extends Controller
 
         return view('course.list', [
             'courses' => $user->role === 'admin' && $user->email !== 'ram@gmail.com'
-                ? Course::latest()->get()
-                : $user->courses()->latest()->get(),
+                ? Course::latest()->orderByDesc('id')->get()
+                : $user->courses()->latest()->orderByDesc('id')->get(),
+        ]);
+    }
+
+    public function search(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $query = $user->role === 'admin' && $user->email !== 'ram@gmail.com'
+            ? Course::query()
+            : $user->courses();
+
+        $search = trim($request->string('search')->toString());
+
+        $courses = $query
+            ->when($search !== '', fn ($query) => $query->where('name', 'like', "%{$search}%"))
+            ->latest()
+            ->orderByDesc('id')
+            ->get();
+
+        return response()->json([
+            'courses' => $courses->map(fn (Course $course) => [
+                'id' => $course->id,
+                'name' => $course->name,
+                'duration' => $course->duration,
+                'fee' => number_format((float) $course->fee, 2),
+                'difficulty' => $course->difficulty,
+                'is_active' => $course->is_active,
+                'show_url' => route('courses.show', $course),
+                'edit_url' => Gate::allows('manage-course', $course) ? route('courses.edit', $course) : null,
+                'delete_url' => Gate::allows('manage-course', $course) ? route('courses.destroy', $course) : null,
+            ]),
         ]);
     }
 

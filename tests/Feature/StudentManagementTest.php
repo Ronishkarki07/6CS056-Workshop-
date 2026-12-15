@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class StudentManagementTest extends TestCase
@@ -23,17 +24,108 @@ class StudentManagementTest extends TestCase
         $this->actingAs($admin);
     }
 
-    public function test_students_index_displays_saved_students(): void
+    public function test_students_index_loads_without_retrieving_students_and_uses_fetch_endpoint(): void
     {
         $student = Student::factory()->create([
             'name' => 'Asha Sharma',
             'email' => 'asha@example.com',
         ]);
 
-        $this->get(route('students.index'))
-            ->assertSee('Asha Sharma')
-            ->assertSee('asha@example.com')
-            ->assertSee(route('students.show', $student));
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $response = $this->get(route('students.index'));
+
+        $queries = collect(DB::getQueryLog())->pluck('query');
+        DB::disableQueryLog();
+
+        $response->assertOk()
+            ->assertDontSee('Asha Sharma')
+            ->assertDontSee('asha@example.com')
+            ->assertSee(json_encode(route('students.data', [], false)), false)
+            ->assertSee('Previous')
+            ->assertSee('Next')
+            ->assertSee('Page 1')
+            ->assertSee('No students found.');
+
+        $this->assertFalse(
+            $queries->contains(fn (string $sql): bool => str_contains(strtolower($sql), 'from "students"') || str_contains(strtolower($sql), 'from `students`')),
+            'StudentController::index() should not query the students table.'
+        );
+    }
+
+    public function test_students_data_returns_paginated_students(): void
+    {
+        Student::factory()->count(12)->create();
+
+        $this->getJson(route('students.data', ['page' => 1]))
+            ->assertOk()
+            ->assertJsonCount(10, 'students')
+            ->assertJsonPath('current_page', 1)
+            ->assertJsonPath('last_page', 2);
+
+        $this->getJson(route('students.data', ['page' => 2]))
+            ->assertOk()
+            ->assertJsonCount(2, 'students')
+            ->assertJsonPath('current_page', 2)
+            ->assertJsonPath('last_page', 2);
+
+        $this->getJson(route('students.data', ['page' => 99]))
+            ->assertOk()
+            ->assertJsonCount(2, 'students')
+            ->assertJsonPath('current_page', 2)
+            ->assertJsonPath('last_page', 2);
+    }
+
+    public function test_students_data_searches_by_name_email_or_phone_and_handles_empty_results(): void
+    {
+        $zara = Student::factory()->create([
+            'name' => 'Zara Khan',
+            'email' => 'zara@example.com',
+            'phone' => '9841000001',
+        ]);
+        $bikash = Student::factory()->create([
+            'name' => 'Bikash Rai',
+            'email' => 'bikash@example.com',
+            'phone' => '9841000002',
+        ]);
+
+        $this->getJson(route('students.data', ['search' => 'Zara', 'page' => 1]))
+            ->assertOk()
+            ->assertJsonCount(1, 'students')
+            ->assertJsonPath('students.0.id', $zara->id)
+            ->assertJsonPath('current_page', 1)
+            ->assertJsonPath('last_page', 1);
+
+        $this->getJson(route('students.data', ['search' => 'bikash@example.com', 'page' => 1]))
+            ->assertOk()
+            ->assertJsonCount(1, 'students')
+            ->assertJsonPath('students.0.id', $bikash->id);
+
+        $this->getJson(route('students.data', ['search' => '9841000001', 'page' => 1]))
+            ->assertOk()
+            ->assertJsonCount(1, 'students')
+            ->assertJsonPath('students.0.id', $zara->id);
+
+        $this->getJson(route('students.data', ['search' => 'Missing Student', 'page' => 1]))
+            ->assertOk()
+            ->assertJsonCount(0, 'students')
+            ->assertJsonPath('current_page', 1)
+            ->assertJsonPath('last_page', 1);
+    }
+
+    public function test_unauthorized_users_cannot_fetch_student_data(): void
+    {
+        $regularUser = User::factory()->create(['email' => 'user@example.com']);
+
+        $this->actingAs($regularUser)
+            ->getJson(route('students.data'))
+            ->assertForbidden();
+
+        $this->app['auth']->forgetGuards();
+
+        $this->get(route('students.data'))
+            ->assertRedirect(route('login'));
     }
 
     public function test_student_forms_render_for_create_and_edit(): void
