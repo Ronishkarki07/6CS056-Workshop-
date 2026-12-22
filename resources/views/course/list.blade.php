@@ -3,53 +3,58 @@
 @section('title', 'Courses')
 
 @section('content')
-    <h1>Courses</h1>
-    <p class="muted">Manage course records.</p>
-
-    <div class="actions page-actions">
-        <a class="button-link" href="{{ route('courses.create') }}">Add Course</a>
+    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Courses</h1>
+            <p class="mt-1 text-sm text-gray-500">Manage course records.</p>
+        </div>
+        <a class="inline-flex min-h-11 items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700" href="{{ route('courses.create') }}">Add Course</a>
     </div>
 
-    <label for="course-search">Search courses</label>
-    <input id="course-search" type="search" placeholder="Search by course name" autocomplete="off">
-    <p id="course-search-error" class="error-list" role="alert" hidden></p>
+    <div class="mb-5">
+        <label class="mb-2 block text-sm font-medium text-gray-700" for="course-search">Search courses</label>
+        <input class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" id="course-search" type="search" placeholder="Search by course name" autocomplete="off">
+    </div>
+    <p class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" id="course-search-error" role="alert" hidden></p>
 
-    <div class="table-wrap">
-            <table>
+    <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+            <table class="w-full min-w-[700px] text-sm">
                 <thead>
                     <tr>
-                        <th>Name</th>
-                        <th>Duration (weeks)</th>
-                        <th>Fee</th>
-                        <th>Difficulty</th>
-                        <th>Active</th>
-                        <th>Actions</th>
+                        <th class="border-b border-gray-200 bg-gray-50 px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">Name</th>
+                        <th class="border-b border-gray-200 bg-gray-50 px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">Duration (weeks)</th>
+                        <th class="border-b border-gray-200 bg-gray-50 px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">Fee</th>
+                        <th class="border-b border-gray-200 bg-gray-50 px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">Difficulty</th>
+                        <th class="border-b border-gray-200 bg-gray-50 px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">Active</th>
+                        <th class="border-b border-gray-200 bg-gray-50 px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">Actions</th>
                     </tr>
                 </thead>
                 <tbody id="course-table-body">
                     @foreach ($courses as $course)
-                        <tr>
-                            <td><a href="{{ route('courses.show', $course) }}">{{ $course->name }}</a></td>
-                            <td>{{ $course->duration }}</td>
-                            <td>{{ number_format($course->fee, 2) }}</td>
-                            <td>{{ $course->difficulty }}</td>
-                            <td>{{ $course->is_active ? 'Yes' : 'No' }}</td>
-                            <td class="actions">
+                        <tr class="hover:bg-gray-50">
+                            <td class="border-b border-gray-100 px-4 py-3"><a class="font-medium text-blue-600 hover:text-blue-700" href="{{ route('courses.show', $course) }}">{{ $course->name }}</a></td>
+                            <td class="border-b border-gray-100 px-4 py-3 whitespace-nowrap">{{ $course->duration }}</td>
+                            <td class="border-b border-gray-100 px-4 py-3 whitespace-nowrap">{{ number_format($course->fee, 2) }}</td>
+                            <td class="border-b border-gray-100 px-4 py-3 whitespace-nowrap">{{ $course->difficulty }}</td>
+                            <td class="border-b border-gray-100 px-4 py-3">{{ $course->is_active ? 'Yes' : 'No' }}</td>
+                            <td class="border-b border-gray-100 px-4 py-3">
+                                <div class="flex items-center gap-2 whitespace-nowrap">
                                 @can('manage-course', $course)
-                                    <a href="{{ route('courses.edit', $course) }}">Edit</a>
+                                    <a class="text-sm font-medium text-blue-600 hover:text-blue-700" href="{{ route('courses.edit', $course) }}">Edit</a>
                                     <form action="{{ route('courses.destroy', $course) }}" method="POST" onsubmit="return confirm('Delete this course?');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="danger">Delete</button>
+                                        <button type="submit" class="cursor-pointer rounded-md border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50">Delete</button>
                                     </form>
                                 @endcan
+                                </div>
                             </td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
     </div>
-    <p id="course-empty-state" class="muted" @if ($courses->isNotEmpty()) hidden @endif>No courses found.</p>
+    <p id="course-empty-state" class="mt-5 rounded-lg border border-dashed border-gray-300 py-8 text-center text-sm text-gray-500" @if ($courses->isNotEmpty()) hidden @endif>No courses found.</p>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -62,6 +67,7 @@
 
             const cell = (text) => {
                 const td = document.createElement('td');
+                td.className = 'border-b border-gray-100 px-4 py-3 whitespace-nowrap';
                 td.textContent = text ?? '';
                 return td;
             };
@@ -70,20 +76,25 @@
                 body.replaceChildren();
                 courses.forEach((course) => {
                     const row = document.createElement('tr');
+                    row.className = 'hover:bg-gray-50';
                     const name = cell('');
                     const nameLink = document.createElement('a');
                     nameLink.href = course.show_url;
+                    nameLink.className = 'font-medium text-blue-600 hover:text-blue-700';
                     nameLink.textContent = course.name;
                     name.append(nameLink);
                     row.append(name, cell(course.duration), cell(course.fee), cell(course.difficulty), cell(course.is_active ? 'Yes' : 'No'));
 
                     const actions = document.createElement('td');
-                    actions.className = 'actions';
+                    actions.className = 'border-b border-gray-100 px-4 py-3';
+                    const actionWrap = document.createElement('div');
+                    actionWrap.className = 'flex items-center gap-2 whitespace-nowrap';
                     if (course.edit_url) {
                         const edit = document.createElement('a');
                         edit.href = course.edit_url;
+                        edit.className = 'text-sm font-medium text-blue-600 hover:text-blue-700';
                         edit.textContent = 'E' + 'dit';
-                        actions.append(edit);
+                        actionWrap.append(edit);
                     }
                     if (course.delete_url) {
                         const form = document.createElement('form');
@@ -93,11 +104,12 @@
                         form.innerHTML = `<input type="hidden" name="_token" value="${@json(csrf_token())}"><input type="hidden" name="_method" value="DELETE">`;
                         const button = document.createElement('button');
                         button.type = 'submit';
-                        button.className = 'danger';
+                        button.className = 'cursor-pointer rounded-md border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50';
                         button.textContent = 'Del' + 'ete';
                         form.append(button);
-                        actions.append(form);
+                        actionWrap.append(form);
                     }
+                    actions.append(actionWrap);
                     row.append(actions);
                     body.append(row);
                 });

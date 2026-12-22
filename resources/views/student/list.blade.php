@@ -3,29 +3,38 @@
 @section('title', 'Students')
 
 @section('content')
-    <h1>Students</h1>
-    <p class="muted">Manage student records.</p>
-
-    <div class="actions page-actions">
-        <a class="button-link" href="{{ route('students.create') }}">Add Student</a>
+    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Students</h1>
+            <p class="mt-1 text-sm text-gray-500">Manage student records.</p>
+        </div>
+        <a class="inline-flex min-h-11 items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700" href="{{ route('students.create') }}">Add Student</a>
     </div>
 
-    <label for="student-search">Search students</label>
-    <input id="student-search" type="search" placeholder="Search by name, email, or phone" autocomplete="off">
-    <p id="student-error" class="error-list" role="alert" hidden></p>
-    <div class="table-wrap">
-        <table>
+    <div class="mb-5">
+        <label class="mb-2 block text-sm font-medium text-gray-700" for="student-search">Search students</label>
+        <input class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" id="student-search" type="search" placeholder="Search by name, email, or phone" autocomplete="off">
+    </div>
+    <p class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" id="student-error" role="alert" hidden></p>
+    <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+        <table class="w-full min-w-[700px] text-sm">
             <thead>
-                <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr>
+                <tr>
+                    <th class="border-b border-gray-200 bg-gray-50 px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">ID</th>
+                    <th class="border-b border-gray-200 bg-gray-50 px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">Name</th>
+                    <th class="border-b border-gray-200 bg-gray-50 px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">Email</th>
+                    <th class="border-b border-gray-200 bg-gray-50 px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">Phone</th>
+                    <th class="border-b border-gray-200 bg-gray-50 px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">Actions</th>
+                </tr>
             </thead>
             <tbody id="student-table-body"></tbody>
         </table>
     </div>
-    <p id="student-empty-state" class="muted" hidden>No students found.</p>
-    <div class="actions page-actions" aria-label="Student pagination">
-        <button type="button" id="student-previous" disabled>Previous</button>
-        <span id="student-page" aria-live="polite">Page 1</span>
-        <button type="button" id="student-next" disabled>Next</button>
+    <p id="student-empty-state" class="mt-5 rounded-lg border border-dashed border-gray-300 py-8 text-center text-sm text-gray-500" hidden>No students found.</p>
+    <div class="mt-5 flex items-center justify-between gap-3" aria-label="Student pagination">
+        <button class="cursor-pointer rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50" type="button" id="student-previous" disabled>Previous</button>
+        <span class="text-sm text-gray-500" id="student-page" aria-live="polite">Page 1</span>
+        <button class="cursor-pointer rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50" type="button" id="student-next" disabled>Next</button>
     </div>
 
     <script>
@@ -53,8 +62,10 @@
                 body.replaceChildren();
                 data.students.forEach((student) => {
                     const row = document.createElement('tr');
+                    row.className = 'hover:bg-gray-50';
                     const addCell = (text) => {
                         const td = document.createElement('td');
+                            td.className = 'border-b border-gray-100 px-4 py-3 whitespace-nowrap';
                         td.textContent = text ?? '';
                         row.append(td);
                         return td;
@@ -63,16 +74,20 @@
                     const nameCell = addCell('');
                     const view = document.createElement('a');
                     view.href = student.show_url;
+                    view.className = 'font-medium text-blue-600 hover:text-blue-700';
                     view.textContent = student.name;
                     nameCell.append(view);
                     addCell(student.email);
                     addCell(student.phone);
                     const actions = addCell('');
-                    actions.className = 'actions';
+                    actions.className = 'border-b border-gray-100 px-4 py-3';
+                    const actionWrap = document.createElement('div');
+                    actionWrap.className = 'flex items-center gap-2 whitespace-nowrap';
                     const edit = document.createElement('a');
                     edit.href = student.edit_url;
+                    edit.className = 'text-sm font-medium text-blue-600 hover:text-blue-700';
                     edit.textContent = 'Edit';
-                    actions.append(edit);
+                    actionWrap.append(edit);
                     const form = document.createElement('form');
                     form.action = student.delete_url;
                     form.method = 'POST';
@@ -80,10 +95,11 @@
                     form.innerHTML = `<input type="hidden" name="_token" value="${@json(csrf_token())}"><input type="hidden" name="_method" value="DELETE">`;
                     const button = document.createElement('button');
                     button.type = 'submit';
-                    button.className = 'danger';
+                    button.className = 'cursor-pointer rounded-md border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50';
                     button.textContent = 'Delete';
                     form.append(button);
-                    actions.append(form);
+                    actionWrap.append(form);
+                    actions.append(actionWrap);
                     body.append(row);
                 });
                 empty.hidden = data.students.length > 0;

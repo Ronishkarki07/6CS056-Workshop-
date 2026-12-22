@@ -1,21 +1,15 @@
-<!DOCTYPE html>
-<html>
-    <head>
-        <title>Contact Form</title>
-        <style>
-            body { font-family: Arial, sans-serif; margin: 2rem; }
-            form { max-width: 420px; display: grid; gap: 1rem; }
-            input, button { padding: 0.75rem; font-size: 1rem; }
-            .error-list { color: #b91c1c; }
-        </style>
-    </head>
-    <body>
-        <h1>Contact Form</h1>
+@extends('layouts.app')
 
-        <form method="POST" action="{{ route('contact.store') }}">
+@section('title', 'Contact Form')
+
+@section('content')
+    <div class="mx-auto w-full max-w-md rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
+        <h1 class="mb-6 text-2xl font-bold text-gray-900">Contact Form</h1>
+
+        <form class="grid gap-5" method="POST" action="{{ route('contact.store') }}">
             @if ($errors->any())
-                <div class="error-list">
-                    <ul>
+                <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+                    <ul class="list-disc space-y-1 pl-5">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
@@ -26,16 +20,16 @@
             @csrf
 
             <div>
-                <label>Name:</label>
-                <input type="text" name="name" value="{{ old('name') }}">
+                <label class="mb-2 block text-sm font-medium text-gray-700" for="name">Name</label>
+                <input class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" id="name" type="text" name="name" value="{{ old('name') }}">
             </div>
 
             <div>
-                <label>Email:</label>
-                <input type="email" name="email" value="{{ old('email') }}">
+                <label class="mb-2 block text-sm font-medium text-gray-700" for="email">Email</label>
+                <input class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" id="email" type="email" name="email" value="{{ old('email') }}">
             </div>
 
-            <button type="submit">Submit</button>
+            <button class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700" type="submit">Submit</button>
         </form>
-    </body>
-</html>
+    </div>
+@endsection
