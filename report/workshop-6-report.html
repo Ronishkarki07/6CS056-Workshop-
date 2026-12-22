@@ -8,7 +8,6 @@
         h1 { color: #1d4ed8; border-bottom: 3px solid #dbeafe; padding-bottom: 10px; }
         h2 { margin-top: 32px; color: #1e40af; }
         .meta { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 14px 18px; }
-        ul { margin-top: 6px; }
         .screen { margin: 18px 0; page-break-inside: avoid; }
         .screen img { width: 100%; border: 1px solid #d1d5db; border-radius: 8px; }
         .caption { margin-top: 6px; color: #4b5563; text-align: center; font-size: 14px; }
@@ -21,7 +20,6 @@
 <body>
     <h1>Workshop 6 Report</h1>
     <h2>Tailwind CSS Styling of the Laravel Training Institute Application</h2>
-
     <div class="meta">
         <strong>Student:</strong> Ronish Karki<br>
         <strong>Branch:</strong> <code>Workshop6</code><br>
@@ -29,16 +27,15 @@
     </div>
 
     <h2>1. Objective</h2>
-    <p>The application was styled using Tailwind CSS v4 and a mobile-first responsive design approach. Existing Laravel routes, Blade logic, form actions, JavaScript IDs, and authentication behaviour were preserved.</p>
+    <p>The application was styled using Tailwind CSS v4 and a mobile-first responsive design approach while preserving existing Laravel behaviour.</p>
 
     <h2>2. Implementation Summary</h2>
     <ul>
-        <li>Configured Tailwind CSS through <code>resources/css/app.css</code> and loaded assets with <code>@vite</code>.</li>
-        <li>Replaced the traditional layout CSS with a responsive flex layout and Tailwind utilities.</li>
-        <li>Styled the navigation, footer, success alerts, validation errors, forms, buttons, and welcome page.</li>
-        <li>Styled course and student create/edit pages, detail pages, listings, pagination, and responsive tables.</li>
-        <li>Styled login, registration, contact, course, and student screens consistently.</li>
-        <li>Added horizontal table scrolling and mobile-first single-column layouts.</li>
+        <li>Configured Tailwind CSS through <code>resources/css/app.css</code> and <code>@vite</code>.</li>
+        <li>Styled the shared layout, navigation, footer, alerts, validation, and authentication pages.</li>
+        <li>Styled course and student forms, detail pages, listings, pagination, and responsive tables.</li>
+        <li>Added mobile-first layouts and horizontal table scrolling.</li>
+        <li>Removed dynamic obfuscated JavaScript text and replaced dynamic form markup with safe DOM nodes.</li>
     </ul>
 
     <h2>3. Responsive Screenshots</h2>
@@ -65,14 +62,8 @@
         <tr><td>Tailwind Vite production build</td><td>Passed</td></tr>
         <tr><td>Blade view compilation</td><td>Passed</td></tr>
         <tr><td>Laravel test suite</td><td>39 tests passed, 216 assertions</td></tr>
-        <tr><td>Route verification</td><td>32 application and Laravel Boost routes available</td></tr>
-        <tr><td>Mobile login visual check</td><td>Passed at 390px</td></tr>
-        <tr><td>Desktop login visual check</td><td>Passed at 1440px</td></tr>
-        <tr><td>Mobile course listing visual check</td><td>Passed at 390px</td></tr>
-        <tr><td>Desktop course listing visual check</td><td>Passed at 1440px</td></tr>
+        <tr><td>Mobile visual check</td><td>Passed at 390px</td></tr>
+        <tr><td>Desktop visual check</td><td>Passed at 1440px</td></tr>
     </table>
-
-    <h2>5. Submission Notes</h2>
-    <p>The changes are maintained on the <code>Workshop6</code> branch. The final commit will use the message <code>Add Tailwind CSS styling to application</code>.</p>
 </body>
 </html>

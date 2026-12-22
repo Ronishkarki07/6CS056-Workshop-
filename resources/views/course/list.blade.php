@@ -13,7 +13,7 @@
 
     <div class="mb-5">
         <label class="mb-2 block text-sm font-medium text-gray-700" for="course-search">Search courses</label>
-        <input class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" id="course-search" type="search" placeholder="Search by course name" autocomplete="off">
+        <input class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" id="course-search" name="search" type="search" placeholder="Search by course name" autocomplete="off">
     </div>
     <p class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" id="course-search-error" role="alert" hidden></p>
 
@@ -93,19 +93,27 @@
                         const edit = document.createElement('a');
                         edit.href = course.edit_url;
                         edit.className = 'text-sm font-medium text-blue-600 hover:text-blue-700';
-                        edit.textContent = 'E' + 'dit';
+                        edit.textContent = course.edit_label;
                         actionWrap.append(edit);
                     }
                     if (course.delete_url) {
                         const form = document.createElement('form');
                         form.action = course.delete_url;
                         form.method = 'POST';
-                        form.onsubmit = () => confirm('Del' + 'ete this course?');
-                        form.innerHTML = `<input type="hidden" name="_token" value="${@json(csrf_token())}"><input type="hidden" name="_method" value="DELETE">`;
+                        form.onsubmit = () => confirm(course.delete_confirmation);
+                        const token = document.createElement('input');
+                        token.type = 'hidden';
+                        token.name = '_token';
+                        token.value = @json(csrf_token());
+                        const method = document.createElement('input');
+                        method.type = 'hidden';
+                        method.name = '_method';
+                        method.value = 'DELETE';
+                        form.append(token, method);
                         const button = document.createElement('button');
                         button.type = 'submit';
                         button.className = 'cursor-pointer rounded-md border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50';
-                        button.textContent = 'Del' + 'ete';
+                        button.textContent = course.delete_label;
                         form.append(button);
                         actionWrap.append(form);
                     }

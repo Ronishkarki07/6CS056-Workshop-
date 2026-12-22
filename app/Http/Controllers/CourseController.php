@@ -50,6 +50,9 @@ class CourseController extends Controller
                 'show_url' => route('courses.show', $course),
                 'edit_url' => Gate::allows('manage-course', $course) ? route('courses.edit', $course) : null,
                 'delete_url' => Gate::allows('manage-course', $course) ? route('courses.destroy', $course) : null,
+                'edit_label' => 'Edit',
+                'delete_label' => 'Delete',
+                'delete_confirmation' => 'Delete this course?',
             ]),
         ]);
     }
