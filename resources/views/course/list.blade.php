@@ -130,7 +130,7 @@
                 courseController = controller;
                 error.hidden = true;
                 try {
-                    const url = new URL("{{ route('courses.search', [], false) }}", window.location.origin);
+                    const url = new URL("{{ route('courses.search') }}", window.location.origin);
                     url.searchParams.set('search', input.value);
                     const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: controller.signal });
                     if (!response.ok) throw new Error('Unable to search courses. Please try again.');

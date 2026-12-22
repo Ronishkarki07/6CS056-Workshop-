@@ -42,7 +42,7 @@ class StudentManagementTest extends TestCase
         $response->assertOk()
             ->assertDontSee('Asha Sharma')
             ->assertDontSee('asha@example.com')
-            ->assertSee(json_encode(route('students.data', [], false)), false)
+            ->assertSee(json_encode(route('students.data')), false)
             ->assertSee('Previous')
             ->assertSee('Next')
             ->assertSee('Page 1')

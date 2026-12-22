@@ -122,7 +122,7 @@
                 studentController = controller;
                 error.hidden = true;
                 try {
-                    const url = new URL(@json(route('students.data', [], false)), window.location.origin);
+                    const url = new URL(@json(route('students.data')), window.location.origin);
                     url.searchParams.set('search', search.value);
                     url.searchParams.set('page', page);
                     const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: controller.signal });
