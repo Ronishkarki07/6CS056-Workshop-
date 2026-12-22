@@ -16,7 +16,7 @@
         <input class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" id="student-search" name="search" type="search" placeholder="Search by name, email, or phone" autocomplete="off">
     </div>
     <p class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" id="student-error" role="alert" hidden></p>
-    <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+    <div class="md:overflow-x-auto md:rounded-xl md:border md:border-gray-200 md:bg-white [&_table]:block [&_table]:min-w-0 md:[&_table]:table md:[&_table]:min-w-[700px] [&_thead]:sr-only md:[&_thead]:not-sr-only [&_tbody]:block md:[&_tbody]:table-row-group [&_tr]:mb-4 [&_tr]:block [&_tr]:rounded-xl [&_tr]:border [&_tr]:border-gray-200 [&_tr]:bg-white [&_tr]:shadow-sm md:[&_tr]:mb-0 md:[&_tr]:table-row md:[&_tr]:border-0 md:[&_tr]:bg-transparent md:[&_tr]:shadow-none [&_td]:block [&_td]:whitespace-normal [&_td]:break-words md:[&_td]:table-cell md:[&_td]:whitespace-nowrap [&_td]:before:mb-1 [&_td]:before:block [&_td]:before:text-xs [&_td]:before:font-semibold [&_td]:before:text-gray-500 md:[&_td]:before:hidden [&_td:nth-child(1)]:before:content-['ID'] [&_td:nth-child(2)]:before:content-['Name'] [&_td:nth-child(3)]:before:content-['Email'] [&_td:nth-child(4)]:before:content-['Phone'] [&_td:nth-child(5)]:before:content-['Actions']">
         <table class="w-full min-w-[700px] text-sm">
             <thead>
                 <tr>
