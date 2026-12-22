@@ -104,7 +104,7 @@
                         const token = document.createElement('input');
                         token.type = 'hidden';
                         token.name = '_token';
-                        token.value = @json(csrf_token());
+                        token.value = '{{ csrf_token() }}';
                         const method = document.createElement('input');
                         method.type = 'hidden';
                         method.name = '_method';
@@ -130,7 +130,7 @@
                 courseController = controller;
                 error.hidden = true;
                 try {
-                    const url = new URL(@json(route('courses.search', [], false)), window.location.origin);
+                    const url = new URL("{{ route('courses.search', [], false) }}", window.location.origin);
                     url.searchParams.set('search', input.value);
                     const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: controller.signal });
                     if (!response.ok) throw new Error('Unable to search courses. Please try again.');
