@@ -33,8 +33,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::define('manage-students', function (User $user): bool {
-            return $user->role === 'admin'
-                && $user->email === 'np02cs4a240026@bicnepal.edu.np';
+            return $user->role === 'admin';
         });
     }
 }

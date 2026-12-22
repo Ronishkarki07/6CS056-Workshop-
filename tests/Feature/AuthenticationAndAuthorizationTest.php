@@ -41,7 +41,7 @@ class AuthenticationAndAuthorizationTest extends TestCase
             ->assertSee('action="'.route('logout').'"', false);
     }
 
-    public function test_only_the_named_admin_can_access_students(): void
+    public function test_admins_can_access_students_and_users_cannot(): void
     {
         $user = User::factory()->create(['email' => 'ram@gmail.com']);
 
@@ -53,7 +53,7 @@ class AuthenticationAndAuthorizationTest extends TestCase
             ->assertDontSee('Students');
 
         $admin = User::factory()->create([
-            'email' => 'np02cs4a240026@bicnepal.edu.np',
+            'email' => 'admin@example.com',
         ]);
         $admin->forceFill(['role' => 'admin'])->save();
 

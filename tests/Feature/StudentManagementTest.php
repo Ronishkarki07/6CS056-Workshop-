@@ -17,7 +17,7 @@ class StudentManagementTest extends TestCase
         parent::setUp();
 
         $admin = User::factory()->create([
-            'email' => 'np02cs4a240026@bicnepal.edu.np',
+            'email' => 'admin@example.com',
         ]);
         $admin->forceFill(['role' => 'admin'])->save();
 
